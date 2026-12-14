@@ -2,6 +2,43 @@
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
 <h2>{{ title }}</h2>
+<div class="card card-body mt-3 mb-2" style="border-left:4px solid #0d6efd;">
+    <label class="form-label fw-semibold" for="nlp-input">Describe it in plain English</label>
+    <div class="input-group">
+        <input type="text" id="nlp-input" class="form-control" placeholder="e.g. Draft the onboarding email and send it to the new clients by Friday, it is urgent">
+        <button class="btn btn-outline-primary" type="button" id="nlp-btn">Parse with AI</button>
+    </div>
+    <div class="form-text">The assistant fills the fields below from your sentence.</div>
+</div>
+<script>
+document.getElementById('nlp-btn').addEventListener('click', async () => {
+    const box = document.getElementById('nlp-input');
+    const text = box.value.trim();
+    if (!text) { box.focus(); return; }
+    const btn = document.getElementById('nlp-btn');
+    btn.disabled = true; btn.textContent = 'Parsing...';
+    try {
+        const res = await fetch('/ai/parse', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: new URLSearchParams({text})
+        });
+        const data = await res.json();
+        const set = (name, value) => {
+            const el = document.querySelector('[name="' + name + '"]');
+            if (el && value) { el.value = value; el.dispatchEvent(new Event('change', {bubbles: true})); }
+        };
+        set('title', data.title);
+        set('description', data.description);
+        set('priority', data.priority);
+        set('due_date', data.due_date);
+    } catch (e) {
+        console.error(e);
+    } finally {
+        btn.disabled = false; btn.textContent = 'Parse with AI';
+    }
+});
+</script>
 <form method="POST" class="card card-body mt-3">
     {{ form.hidden_tag() }}
     <div class="mb-3">
