@@ -11,6 +11,7 @@
     <div class="form-text">The assistant fills the fields below from your sentence.</div>
 </div>
 <script>
+const NLP_CSRF = "{{ csrf_token() }}";
 document.getElementById('nlp-btn').addEventListener('click', async () => {
     const box = document.getElementById('nlp-input');
     const text = box.value.trim();
@@ -20,7 +21,7 @@ document.getElementById('nlp-btn').addEventListener('click', async () => {
     try {
         const res = await fetch('/ai/parse', {
             method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': NLP_CSRF},
             body: new URLSearchParams({text})
         });
         const data = await res.json();

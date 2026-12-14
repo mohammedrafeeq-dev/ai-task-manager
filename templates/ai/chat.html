@@ -6,7 +6,7 @@
     <div class="card-body">
         <p class="text-muted">Chat with AI about your tasks.</p>
         <div id="chat-messages" class="mb-3" style="min-height:200px;border:1px solid #ddd;border-radius:4px;padding:10px;overflow-y:auto;max-height:400px;"></div>
-        <form id="chat-form" hx-post="/ai/chat/send" hx-target="#chat-messages" hx-swap="beforeend">
+        <form id="chat-form" hx-post="/ai/chat/send" hx-target="#chat-messages" hx-swap="beforeend" hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'>
             <div class="input-group">
                 <input type="text" name="message" class="form-control" placeholder="Ask something...">
                 <button class="btn btn-primary" type="submit">Send</button>

@@ -1,5 +1,5 @@
 import json
-from flask import Response, render_template, request
+from flask import current_app, Response, render_template, request
 from flask_login import current_user, login_required
 
 from core.database import db
@@ -23,6 +23,10 @@ def chat_send():
     if not message:
         return "No message", 400
 
+    # Resolved before streaming: the generator runs after the request context is gone.
+    user_id = current_user.id
+    app = current_app._get_current_object()
+
     def generate():
         history = [{"role": "user", "content": message}]
         yield f'<div class="chat-msg user-msg mb-2"><strong>You:</strong> {message}</div>'
@@ -32,14 +36,15 @@ def chat_send():
             full += chunk
             yield chunk
         yield "</div>"
-        AIInteraction(
-            user_id=current_user.id,
-            feature="chat",
-            prompt=message,
-            response=full,
-            model="gpt-4o",
-        )
-        db.session.commit()
+        with app.app_context():
+            db.session.add(AIInteraction(
+                user_id=user_id,
+                feature="chat",
+                prompt=message,
+                response=full,
+                model="gpt-4o",
+            ))
+            db.session.commit()
 
     return Response(generate(), mimetype="text/html")
 
