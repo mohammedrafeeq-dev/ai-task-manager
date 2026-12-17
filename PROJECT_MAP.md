@@ -1,6 +1,6 @@
-# PROJECT_MAP: AI-Powered Task Management (Flask SaaS)
+# PROJECT_MAP: AI Task Manager (Flask)
 
-> Last updated: 2026-05-16 | Python 3.13.13 | 19/19 tests passing | 72% coverage
+> Last updated: 2026-05-16 | Python 3.13.13 | 19/19 tests passing | 66% coverage
 
 ---
 
@@ -82,7 +82,7 @@ ai-task-manager/
 │
 ├── templates/                # Jinja2 (one subdir per feature)
 ├── static/                   # CSS, JS
-├── tests/                    # 18 tests across 3 modules
+├── tests/                    # 19 tests across 3 modules
 └── PROJECT_MAP.md
 ```
 
@@ -132,6 +132,6 @@ ai-task-manager/
 | M7 | AI: Priority | ✅ Done | Service written, route registered |
 | M8 | AI: Chat | ✅ Done | Streaming endpoint registered |
 | M9 | AI: Reports | ✅ Done | Celery task + beat schedule |
-| M10 | Tests + Coverage | ✅ Done | 19 tests, 72% coverage |
+| M10 | Tests + Coverage | ✅ Done | 19 tests, 66% coverage |
 | M12 | UI Polish + PDF Export | ✅ Done | Chart.js dashboard, badges, PDF report export |
 | M11 | Docker + Deploy | ✅ Done | Dockerfile + docker-compose |
