@@ -17,6 +17,7 @@ services:
     build: .
     command: celery -A celery_app worker --loglevel=info
     environment:
+      - CELERY_ENABLED=true
       - REDIS_URL=redis://redis:6379/0
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - DATABASE_URL=postgresql+psycopg2://postgres:postgres@db:5432/taskai
@@ -28,6 +29,7 @@ services:
     build: .
     command: celery -A celery_app beat --loglevel=info
     environment:
+      - CELERY_ENABLED=true
       - REDIS_URL=redis://redis:6379/0
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - DATABASE_URL=postgresql+psycopg2://postgres:postgres@db:5432/taskai
