@@ -2,6 +2,7 @@
 {% block title %}{{ title }} · AI Task Manager{% endblock %}
 {% block content %}
 <h2>{{ title }}</h2>
+{% if config.OPENAI_API_KEY %}
 <div class="card card-body mt-3 mb-2" style="border-left:4px solid #0d6efd;">
     <label class="form-label fw-semibold" for="nlp-input">Describe it in plain English</label>
     <div class="input-group">
@@ -40,6 +41,11 @@ document.getElementById('nlp-btn').addEventListener('click', async () => {
     }
 });
 </script>
+{% else %}
+<div class="alert alert-secondary mt-3 mb-2" role="alert">
+    The AI features need an OpenAI API key. Everything else in the app works without one.
+</div>
+{% endif %}
 <form method="POST" class="card card-body mt-3">
     {{ form.hidden_tag() }}
     <div class="mb-3">

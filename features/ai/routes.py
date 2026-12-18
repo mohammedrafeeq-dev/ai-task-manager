@@ -3,7 +3,7 @@ from flask import current_app, Response, render_template, request
 from flask_login import current_user, login_required
 
 from core.database import db
-from features.ai import ai_bp
+from features.ai import AI_NOTICE, ai_bp, ai_enabled
 from features.ai.models import AIInteraction
 from features.ai.services.chat import chat_stream
 from features.ai.services.nlp_parser import parse_task_from_nl
@@ -22,6 +22,8 @@ def chat_send():
     message = request.form.get("message", "")
     if not message:
         return "No message", 400
+    if not ai_enabled():
+        return f'<div class="chat-msg ai-msg mb-2 text-muted">{AI_NOTICE}</div>'
 
     # Resolved before streaming: the generator runs after the request context is gone.
     user_id = current_user.id
@@ -55,6 +57,8 @@ def parse():
     text = request.form.get("text", "")
     if not text:
         return {"error": "No text"}, 400
+    if not ai_enabled():
+        return {"error": AI_NOTICE, "available": False}, 503
     result = parse_task_from_nl(text)
     AIInteraction(
         user_id=current_user.id,
@@ -74,6 +78,8 @@ def parse():
 def suggest():
     title = request.form.get("title", "")
     description = request.form.get("description", "")
+    if not ai_enabled():
+        return {"error": AI_NOTICE, "available": False}, 503
     result = suggest_priority(title, description)
     AIInteraction(
         user_id=current_user.id,

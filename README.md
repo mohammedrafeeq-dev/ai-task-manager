@@ -27,11 +27,13 @@
 
 ## Status
 
-**There is no public demo.** The PythonAnywhere address this README used to link now returns the provider's "Coming Soon" placeholder (HTTP 404), so there is nothing hosted to try. The app runs locally with SQLite, or in Docker with the PostgreSQL + Redis + Celery stack.
+**Live demo:** https://ai-task-manager-mohammedrafeeqai50-1094.vercel.app - running on Vercel with a Neon Postgres database. The database starts empty, so register an account to try it.
 
 **What is real:** registration and login, one organization per account, task create/edit/delete, dashboard counts with two Chart.js doughnuts, and an A4 PDF export. That whole path runs from a clean checkout and is covered by the 19 tests in `tests/`.
 
-**What is thin or missing:** the AI endpoints call OpenAI directly and return HTTP 500 when the key is missing or invalid; the chat model sees your message only, never your tasks; task comments and labels exist as tables with no routes or UI; there are no organization members, invites or role checks; the Celery worker writes a weekly report row that nothing displays; there is no migration history, no password reset, no pagination and no rate limiting.
+**The AI features need an API key.** The plain-English task box and the AI chat call OpenAI, so without `OPENAI_API_KEY` they show an inline notice instead of running. The rest of the app works normally without a key, and the public demo runs without one, which is why both surfaces show that notice there.
+
+**What is thin or missing:** the chat model sees your message only, never your tasks; task comments and labels exist as tables with no routes or UI; there are no organization members, invites or role checks; the Celery worker writes a weekly report row that nothing displays, and the demo deployment runs with `CELERY_ENABLED=false`, so that job is absent there; there is no migration history, no password reset, no pagination and no rate limiting.
 
 ---
 
@@ -103,7 +105,7 @@ flask run
 
 Open **http://localhost:5000**, register an account and create an organization. Tables are created on first start by `db.create_all()`, so there is no migration step to run.
 
-The app boots and works without an OpenAI key. The `/ai/*` endpoints need a real one: with the placeholder key from `.env.example` they return HTTP 500.
+The app boots and works without an OpenAI key: the plain-English box and the AI chat show an inline notice, and the `/ai/*` endpoints return HTTP 503. With a key that OpenAI rejects (the placeholder from `.env.example`), they return HTTP 500.
 
 ---
 

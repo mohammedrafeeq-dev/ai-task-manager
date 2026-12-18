@@ -2,6 +2,7 @@
 {% block title %}AI Chat · AI Task Manager{% endblock %}
 {% block content %}
 <h2>AI Assistant</h2>
+{% if config.OPENAI_API_KEY %}
 <div class="card mt-3">
     <div class="card-body">
         <p class="text-muted">Chat with AI about your tasks.</p>
@@ -14,4 +15,9 @@
         </form>
     </div>
 </div>
+{% else %}
+<div class="alert alert-secondary mt-3" role="alert">
+    The AI features need an OpenAI API key. Everything else in the app works without one.
+</div>
+{% endif %}
 {% endblock %}
