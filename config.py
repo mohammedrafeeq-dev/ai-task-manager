@@ -15,6 +15,15 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
     SQLALCHEMY_DATABASE_URI = _db_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Serverless hosts give every function instance its own connection pool and
+    # point it at a pooled Postgres endpoint: keep the pool small, and drop
+    # connections that a suspended database has already closed.
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+        "pool_size": 2,
+        "max_overflow": 0,
+    }
     REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
     WTF_CSRF_ENABLED = True
