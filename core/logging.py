@@ -24,16 +24,20 @@ class AsyncQueueHandler(logging.Handler):
 
 def setup_logging(app):
     log_dir = os.path.join(app.root_path, "..", "logs")
-    os.makedirs(log_dir, exist_ok=True)
-    file_handler = RotatingFileHandler(
-        os.path.join(log_dir, "app.log"), maxBytes=10 * 1024 * 1024, backupCount=5
+    formatter = logging.Formatter(
+        "[%(asctime)s] %(levelname)s in %(module)s: %(message)s"
     )
-    file_handler.setFormatter(
-        logging.Formatter(
-            "[%(asctime)s] %(levelname)s in %(module)s: %(message)s"
+    try:
+        os.makedirs(log_dir, exist_ok=True)
+        handler = RotatingFileHandler(
+            os.path.join(log_dir, "app.log"), maxBytes=10 * 1024 * 1024, backupCount=5
         )
-    )
-    async_handler = AsyncQueueHandler(file_handler)
+    except OSError:
+        # Read-only filesystem (serverless): fall back to stdout, which the
+        # platform collects, instead of failing to boot.
+        handler = logging.StreamHandler()
+    handler.setFormatter(formatter)
+    async_handler = AsyncQueueHandler(handler)
     async_handler.setLevel(logging.DEBUG if app.debug else logging.INFO)
     app.logger.addHandler(async_handler)
     app.logger.setLevel(logging.DEBUG if app.debug else logging.INFO)
